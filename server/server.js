@@ -1,26 +1,36 @@
 import express from "express";
 import dotenv from "dotenv";
-import connectDB from "./config/db.js";
 import path from "path";
 import { fileURLToPath } from "url";
+import { connectDB } from "./config/db.js";  // named import
 
 dotenv.config();
-connectDB();
 
 const app = express();
 app.use(express.json());
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-app.use(express.static(path.join(__dirname, 'build')));
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'build', 'index.html'));
+// ESM-compatible __dirname
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Serve React build
+app.use(express.static(path.join(__dirname, "../client/dist")));
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "../client/dist", "index.html"));
 });
 
-const startServer = async()=>{
-    await connectDB();
+const PORT = process.env.PORT || 3000;
 
-    const PORT = process.env.PORT || 5000;
-    app.listen(PORT, ()=>(`Server on port ${PORT}`))
-}
+const startServer = async () => {
+  try {
+    await connectDB();  // connect ONCE here
+    app.listen(PORT, () => {
+      console.log(`Server on port ${PORT}`);
+    });
+  } catch (err) {
+    console.error("Failed to start server:", err);
+    process.exit(1);
+  }
+};
 
 startServer();
