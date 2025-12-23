@@ -1,89 +1,112 @@
 import { useState } from 'react';
-import Supervisor from './components/Supervisor';
-import StudentView from './components/StudentView';
-import AdminView from './components/AdminView';
+import AdminAssignment from './components/AdminAssignment';
 import Messaging from './components/Messaging';
+import Supervisor from './components/Supervisor';
+import AdvancedSearch from './components/AdvancedSearch';
+import StudentView from './components/Studentview';
 
-function App() {
-  const [currentView, setCurrentView] = useState('supervisor');
-  
-  // New State: Track who we want to message
-  const [chatTarget, setChatTarget] = useState<{id: string, name: string} | null>(null);
+// ====================================================================
+// MODULE 1: STUDENT & MESSAGING SYSTEM (Bundled Together)
+// ====================================================================
+// This wrapper handles the logic between Directory and Chat independently.
+const StudentMessagingModule = () => {
+  const [view, setView] = useState<'directory' | 'chat'>('directory');
+  const [chatPartner, setChatPartner] = useState<any>(null);
 
-  // Helper to switch to messaging view with a specific target
-  const handleStartChat = (supervisor: {id: string, name: string}) => {
-    setChatTarget(supervisor);
-    setCurrentView('messaging');
+  const handleChatStart = (facultyUser: any) => {
+    setChatPartner(facultyUser);
+    setView('chat');
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans text-black">
-      
-      {/* NAVIGATION BAR */} 
-      <nav className="bg-white border-b border-blue-200 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
-          
-          <div className="flex flex-col">
-            <h1 className="text-xl font-bold text-black tracking-tight">
-              APCMS Dashboard
-            </h1>
-            <span className="text-xs text-slate-500">Group 04 - Homyra Ananna</span>
-          </div>
-
-          <div className="flex gap-2 bg-slate-100 p-1 rounded-lg">
+    <div className="min-h-screen bg-slate-50 p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Module Header */}
+        <div className="mb-6 flex justify-between items-center border-b border-slate-200 pb-4">
+          <h1 className="text-2xl font-bold text-blue-900">🎓 Student Portal</h1>
+          {view === 'chat' && (
             <button 
-              onClick={() => setCurrentView('supervisor')}
-              className={`px-4 py-2 rounded-md text-sm font-bold transition-all ${
-                currentView === 'supervisor' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-500 hover:text-black'
-              }`}
+              onClick={() => setView('directory')}
+              className="text-sm font-semibold text-slate-500 hover:text-blue-600 flex items-center gap-1"
             >
-              Faculty
+              <span>←</span> Back to Directory
             </button>
-            
-            <button 
-              onClick={() => setCurrentView('student')}
-              className={`px-4 py-2 rounded-md text-sm font-bold transition-all ${
-                currentView === 'student' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-500 hover:text-black'
-              }`}
-            >
-              Student
-            </button>
-            
-            <button 
-              onClick={() => setCurrentView('admin')}
-              className={`px-4 py-2 rounded-md text-sm font-bold transition-all ${
-                currentView === 'admin' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-500 hover:text-black'
-              }`}
-            >
-              Admin
-            </button>
-
-            <button 
-              onClick={() => { setCurrentView('messaging'); setChatTarget(null); }}
-              className={`px-4 py-2 rounded-md text-sm font-bold transition-all ${
-                currentView === 'messaging' ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-500 hover:text-black'
-              }`}
-            >
-              Messages
-            </button>
-          </div>
+          )}
         </div>
-      </nav>
 
-      {/* PAGE CONTENT  */}
-      <div className="max-w-6xl mx-auto pt-6 px-6">
-        {currentView === 'supervisor' && <Supervisor />}
-        
-        {/* Pass the chat handler to StudentView */}
-        {currentView === 'student' && <StudentView onChatStart={handleStartChat} />}
-        
-        {currentView === 'admin' && <AdminView />}
-        
-        {/* Pass the selected target to Messaging */}
-        {currentView === 'messaging' && <Messaging target={chatTarget} />}  
+        {/* View Switcher */}
+        {view === 'directory' ? (
+           <StudentView onChatStart={handleChatStart} />
+        ) : (
+           <div className="max-w-4xl mx-auto">
+             <Messaging initialPartner={chatPartner} />
+           </div>
+        )}
       </div>
     </div>
   );
+};
+
+// ====================================================================
+// MODULE 2: ADMIN MODULE (Assignments)
+// ====================================================================
+const AdminModule = () => (
+  <div className="min-h-screen bg-slate-50 p-6">
+    <div className="max-w-7xl mx-auto">
+       <h1 className="text-2xl font-bold text-blue-900 mb-6 border-b border-slate-200 pb-4">
+         🎓 Admin Dashboard
+       </h1>
+       <AdminAssignment />
+    </div>
+  </div>
+);
+
+// ====================================================================
+// MODULE 3: SUPERVISOR MODULE (Availability & Slots)
+// ====================================================================
+const SupervisorModule = () => (
+  <div className="min-h-screen bg-slate-50 p-6">
+    <div className="max-w-7xl mx-auto">
+       <h1 className="text-2xl font-bold text-blue-900 mb-6 border-b border-slate-200 pb-4">
+         🎓 Supervisor Profile
+       </h1>
+       <Supervisor />
+    </div>
+  </div>
+);
+
+// ====================================================================
+// MODULE 4: SEARCH MODULE (Project Database)
+// ====================================================================
+const SearchModule = () => (
+  <div className="min-h-screen bg-slate-50 p-6">
+    <div className="max-w-7xl mx-auto">
+       <h1 className="text-2xl font-bold text-blue-900 mb-6 border-b border-slate-200 pb-4">
+         🎓 Project Search
+       </h1>
+       <AdvancedSearch />
+    </div>
+  </div>
+);
+
+// ====================================================================
+// MAIN APP COMPONENT (Switcher)
+// ====================================================================
+function App() {
+  
+  // 👇👇👇 TEAMMATES: UNCOMMENT THE MODULE YOU ARE WORKING ON 👇👇👇
+
+  //OPTION A: For the Admin Teammate
+  //return <AdminModule />;
+
+  // OPTION B: For the Student/Messaging Teammate
+  //return <StudentMessagingModule />;
+
+  // OPTION C: For the Supervisor Teammate
+  //return <SupervisorModule />;
+
+  // OPTION D: For the Search Teammate
+  return <SearchModule />;
 }
 
 export default App;
